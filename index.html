@@ -22,6 +22,8 @@
       --light-bg: #f4f0e8;
       --light-tx: #1a1814;
       --light-mu: #8a8070;
+      --trail-past:   rgba(200,169,110,0.55);
+      --trail-future: rgba(100,160,255,0.45);
     }
 
     html { scroll-behavior: smooth; }
@@ -71,13 +73,13 @@
     #hero {
       min-height: 100vh;
       display: grid;
-      grid-template-columns: 1fr 360px;
+      grid-template-columns: 1fr 380px;
       background: var(--dark);
       position: relative;
     }
-    @media(max-width:720px) {
-      #hero { grid-template-columns: 1fr; grid-template-rows: 50vh auto; }
-      #map { min-height: 50vh !important; }
+    @media(max-width:820px) {
+      #hero { grid-template-columns: 1fr; grid-template-rows: 55vh auto; }
+      #map { min-height: 55vh !important; }
       #panel { border-left: none; border-top: 1px solid var(--border); }
     }
 
@@ -89,6 +91,19 @@
       content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1;
       background: radial-gradient(ellipse at center, transparent 55%, rgba(7,9,15,.55) 100%);
     }
+
+    /* trail legend */
+    #trail-legend {
+      position: absolute; bottom: 18px; left: 18px; z-index: 10;
+      background: rgba(7,9,15,.82); border: 1px solid var(--border);
+      padding: 10px 14px; display: flex; flex-direction: column; gap: 7px;
+      font-family: 'IBM Plex Mono', monospace; font-size: .56rem;
+      letter-spacing: .12em; color: var(--text); text-transform: uppercase;
+    }
+    .legend-row { display: flex; align-items: center; gap: 9px; }
+    .legend-line { width: 26px; height: 2px; }
+    .legend-past  { background: var(--trail-past); }
+    .legend-future { background: var(--trail-future); border-top: 1px dashed rgba(100,160,255,.8); height: 0; border-bottom: none; }
 
     /* ISS icon pulse ring */
     .iss-pulse {
@@ -108,69 +123,149 @@
     /* panel */
     #panel {
       position: relative; z-index: 3;
-      display: flex; flex-direction: column; justify-content: center;
-      padding: 52px 40px;
+      display: flex; flex-direction: column; justify-content: flex-start;
+      padding: 40px 36px;
       border-left: 1px solid var(--border);
       background: linear-gradient(160deg, var(--dark2) 0%, var(--dark) 100%);
+      overflow-y: auto; max-height: 100vh;
     }
 
     .panel-tag {
       font-family: 'IBM Plex Mono', monospace; font-size: .6rem;
       letter-spacing: .22em; color: var(--accent);
-      text-transform: uppercase; margin-bottom: 28px;
+      text-transform: uppercase; margin-bottom: 20px;
       display: flex; align-items: center; gap: 10px;
     }
     .panel-tag::before { content: ''; width: 20px; height: 1px; background: var(--accent); }
 
     .panel-title {
       font-family: 'Syne', sans-serif; font-weight: 800;
-      font-size: 2.2rem; line-height: 1.1; color: #fff; margin-bottom: 36px;
+      font-size: 2rem; line-height: 1.1; color: #fff; margin-bottom: 28px;
     }
     .panel-title span { color: var(--accent); }
 
-    .coord-block { margin-bottom: 28px; }
+    /* coords */
+    .coord-block { margin-bottom: 20px; }
     .coord-row {
       display: flex; justify-content: space-between; align-items: baseline;
-      padding: 13px 0; border-bottom: 1px solid var(--border);
+      padding: 11px 0; border-bottom: 1px solid var(--border);
     }
     .coord-row:first-child { border-top: 1px solid var(--border); }
     .coord-key {
-      font-family: 'IBM Plex Mono', monospace; font-size: .6rem;
+      font-family: 'IBM Plex Mono', monospace; font-size: .58rem;
       letter-spacing: .15em; color: var(--muted); text-transform: uppercase;
     }
     .coord-val {
-      font-family: 'IBM Plex Mono', monospace; font-size: 1.1rem;
+      font-family: 'IBM Plex Mono', monospace; font-size: 1.05rem;
       color: #fff; transition: color .4s;
     }
     .coord-val.flash { color: var(--accent); }
 
+    /* location */
     #location-wrap {
-      margin-bottom: 32px; padding: 14px 16px;
+      margin-bottom: 16px; padding: 12px 14px;
       border: 1px solid var(--border);
       background: rgba(255,255,255,.02);
     }
     #location-label {
       font-family: 'IBM Plex Mono', monospace; font-size: .56rem;
       letter-spacing: .18em; color: var(--muted);
-      text-transform: uppercase; margin-bottom: 6px;
+      text-transform: uppercase; margin-bottom: 5px;
     }
     #location-name {
-      font-family: 'Syne', sans-serif; font-size: .95rem;
-      color: var(--text); font-weight: 700; min-height: 22px;
+      font-family: 'Syne', sans-serif; font-size: .9rem;
+      color: var(--text); font-weight: 700; min-height: 20px;
     }
-    #location-name.idle { color: var(--muted); font-family: 'Lora'; font-weight: 400; font-style: italic; font-size: .85rem; }
+    #location-name.idle { color: var(--muted); font-family: 'Lora'; font-weight: 400; font-style: italic; font-size: .82rem; }
+
+    /* sun status */
+    #sun-wrap {
+      margin-bottom: 16px; padding: 12px 14px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.02);
+      display: flex; align-items: center; gap: 12px;
+    }
+    #sun-icon { font-size: 1.4rem; }
+    #sun-label {
+      font-family: 'IBM Plex Mono', monospace; font-size: .56rem;
+      letter-spacing: .18em; color: var(--muted);
+      text-transform: uppercase; margin-bottom: 3px;
+    }
+    #sun-status {
+      font-family: 'Syne', sans-serif; font-size: .88rem;
+      font-weight: 700; color: var(--text);
+    }
+
+    /* crew panel */
+    #crew-wrap {
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.02);
+      overflow: hidden;
+    }
+    #crew-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    #crew-label {
+      font-family: 'IBM Plex Mono', monospace; font-size: .56rem;
+      letter-spacing: .18em; color: var(--muted); text-transform: uppercase;
+    }
+    #crew-count {
+      font-family: 'IBM Plex Mono', monospace; font-size: .7rem;
+      color: var(--accent); font-weight: 400;
+    }
+    #crew-list { padding: 8px 14px 10px; max-height: 130px; overflow-y: auto; }
+    .crew-member {
+      font-family: 'IBM Plex Mono', monospace; font-size: .62rem;
+      color: var(--text); padding: 4px 0;
+      border-bottom: 1px solid rgba(30,40,55,.8);
+      display: flex; justify-content: space-between;
+    }
+    .crew-member:last-child { border-bottom: none; }
+    .crew-craft { color: var(--muted); font-size: .56rem; }
+    #crew-list.idle {
+      font-family: 'Lora'; font-style: italic; font-size: .8rem;
+      color: var(--muted); padding: 10px 14px;
+    }
+
+    /* trail info */
+    #trail-wrap {
+      margin-bottom: 16px; padding: 12px 14px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.02);
+    }
+    #trail-label {
+      font-family: 'IBM Plex Mono', monospace; font-size: .56rem;
+      letter-spacing: .18em; color: var(--muted);
+      text-transform: uppercase; margin-bottom: 8px;
+    }
+    .trail-stat-row { display: flex; gap: 16px; }
+    .trail-stat {
+      flex: 1; text-align: center;
+      border: 1px solid var(--border); padding: 8px 6px;
+    }
+    .trail-stat-num {
+      font-family: 'Syne', sans-serif; font-weight: 700;
+      font-size: 1.1rem; color: #fff; display: block;
+    }
+    .trail-stat-desc {
+      font-family: 'IBM Plex Mono', monospace; font-size: .5rem;
+      color: var(--muted); letter-spacing: .08em; text-transform: uppercase;
+    }
 
     #last-updated {
-      font-family: 'IBM Plex Mono', monospace; font-size: .58rem;
-      color: var(--muted); letter-spacing: .06em; margin-bottom: 32px;
+      font-family: 'IBM Plex Mono', monospace; font-size: .56rem;
+      color: var(--muted); letter-spacing: .06em; margin-bottom: 24px;
     }
 
     #refresh-btn {
-      cursor: pointer; width: 100%; padding: 15px 24px;
+      cursor: pointer; width: 100%; padding: 14px 24px;
       background: transparent; border: 1px solid var(--accent);
       color: var(--accent);
       font-family: 'Syne', sans-serif; font-weight: 700;
-      font-size: .8rem; letter-spacing: .2em; text-transform: uppercase;
+      font-size: .78rem; letter-spacing: .2em; text-transform: uppercase;
       transition: background .22s, color .22s; position: relative; overflow: hidden;
     }
     #refresh-btn:hover:not(:disabled) { background: var(--accent); color: var(--dark); }
@@ -265,6 +360,37 @@
       letter-spacing: .18em; color: var(--light-mu); text-transform: uppercase;
     }
 
+    /* ── ORBITAL PATH EXPLAINER ───────────────────────────────────────── */
+    #orbital-explainer {
+      background: var(--dark2); color: var(--text);
+      padding: 72px 0 64px; border-top: 1px solid var(--border);
+    }
+    .orb-inner { max-width: 820px; margin: 0 auto; padding: 0 40px; }
+    .orb-tag {
+      font-family: 'IBM Plex Mono', monospace; font-size: .6rem;
+      letter-spacing: .25em; color: var(--accent); text-transform: uppercase;
+      margin-bottom: 18px; display: flex; align-items: center; gap: 12px;
+    }
+    .orb-tag::after { content: ''; flex: 0 0 36px; height: 1px; background: var(--accent); }
+    .orb-title {
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: clamp(1.8rem, 4vw, 2.8rem); line-height: 1.1;
+      color: #fff; margin-bottom: 36px;
+    }
+    .orb-title span { color: var(--accent); }
+    .orb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 40px; }
+    @media(max-width:600px) { .orb-grid { grid-template-columns: 1fr; } }
+    .orb-card {
+      border: 1px solid var(--border); padding: 24px;
+      background: rgba(255,255,255,.02);
+    }
+    .orb-card-icon { font-size: 1.5rem; margin-bottom: 10px; }
+    .orb-card-title {
+      font-family: 'Syne', sans-serif; font-weight: 700;
+      font-size: .95rem; color: #fff; margin-bottom: 10px;
+    }
+    .orb-card p { font-size: .85rem; line-height: 1.8; color: var(--text); }
+
     /* ── FOOTER ───────────────────────────────────────────────────────── */
     footer {
       background: var(--dark); border-top: 1px solid var(--border);
@@ -292,6 +418,18 @@
     <!-- Map -->
     <div id="map-wrap">
       <div id="map"></div>
+
+      <!-- Trail legend -->
+      <div id="trail-legend">
+        <div class="legend-row">
+          <div class="legend-line legend-past"></div>
+          <span>Past trail</span>
+        </div>
+        <div class="legend-row">
+          <div class="legend-line legend-future"></div>
+          <span>Predicted path (~10 min)</span>
+        </div>
+      </div>
     </div>
 
     <!-- Panel -->
@@ -312,11 +450,52 @@
           <span class="coord-key">Altitude</span>
           <span class="coord-val">~408 km</span>
         </div>
+        <div class="coord-row">
+          <span class="coord-key">Speed</span>
+          <span class="coord-val">7.66 km/s</span>
+        </div>
       </div>
 
       <div id="location-wrap">
         <div id="location-label">Nearest location</div>
         <div id="location-name" class="idle">Press track to fetch</div>
+      </div>
+
+      <!-- Sun / shadow status -->
+      <div id="sun-wrap">
+        <div id="sun-icon">🌑</div>
+        <div id="sun-info">
+          <div id="sun-label">Daylight status</div>
+          <div id="sun-status">—</div>
+        </div>
+      </div>
+
+      <!-- Crew panel -->
+      <div id="crew-wrap">
+        <div id="crew-header">
+          <div id="crew-label">Current crew aboard ISS</div>
+          <div id="crew-count">—</div>
+        </div>
+        <div id="crew-list" class="idle">Press track to load crew</div>
+      </div>
+
+      <!-- Trail stats -->
+      <div id="trail-wrap">
+        <div id="trail-label">Orbital trail</div>
+        <div class="trail-stat-row">
+          <div class="trail-stat">
+            <span class="trail-stat-num" id="trail-points">0</span>
+            <span class="trail-stat-desc">points logged</span>
+          </div>
+          <div class="trail-stat">
+            <span class="trail-stat-num" id="trail-future">12</span>
+            <span class="trail-stat-desc">future steps</span>
+          </div>
+          <div class="trail-stat">
+            <span class="trail-stat-num">92</span>
+            <span class="trail-stat-desc">min / orbit</span>
+          </div>
+        </div>
       </div>
 
       <div id="last-updated">Not yet fetched</div>
@@ -343,28 +522,21 @@
       <!-- ISS silhouette diagram -->
       <div class="iss-diagram-wrap">
         <svg width="320" height="90" viewBox="0 0 320 90" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <!-- Left solar arrays -->
           <rect x="2"   y="24" width="62" height="11" rx="1.5" stroke="#c8a96e" stroke-width="1.2"/>
           <rect x="2"   y="39" width="62" height="11" rx="1.5" stroke="#c8a96e" stroke-width="1.2"/>
           <rect x="2"   y="54" width="62" height="11" rx="1.5" stroke="#c8a96e" stroke-width="1.2"/>
-          <!-- Left truss -->
           <line x1="64"  y1="37" x2="96"  y2="42" stroke="#8fa8bf" stroke-width=".8"/>
           <line x1="64"  y1="53" x2="96"  y2="48" stroke="#8fa8bf" stroke-width=".8"/>
           <line x1="64"  y1="37" x2="64"  y2="53" stroke="#8fa8bf" stroke-width=".8"/>
-          <!-- Main truss bar -->
           <rect x="96"  y="40" width="128" height="8" rx="1" fill="#1a2535" stroke="#2e4055" stroke-width="1"/>
-          <!-- Central modules -->
           <rect x="108" y="30" width="22"  height="28" rx="2" fill="#0d1420" stroke="#8fa8bf" stroke-width="1"/>
           <rect x="134" y="26" width="28"  height="36" rx="2" fill="#0d1420" stroke="#8fa8bf" stroke-width="1.2"/>
           <rect x="166" y="30" width="22"  height="28" rx="2" fill="#0d1420" stroke="#8fa8bf" stroke-width="1"/>
-          <!-- Docking ports -->
           <rect x="144" y="18" width="8"   height="8"  rx="1" fill="#07090f" stroke="#c8a96e" stroke-width=".8"/>
           <rect x="144" y="62" width="8"   height="8"  rx="1" fill="#07090f" stroke="#c8a96e" stroke-width=".8"/>
-          <!-- Right truss -->
           <line x1="224" y1="42" x2="256" y2="37" stroke="#8fa8bf" stroke-width=".8"/>
           <line x1="224" y1="48" x2="256" y2="53" stroke="#8fa8bf" stroke-width=".8"/>
           <line x1="256" y1="37" x2="256" y2="53" stroke="#8fa8bf" stroke-width=".8"/>
-          <!-- Right solar arrays -->
           <rect x="256" y="24" width="62" height="11" rx="1.5" stroke="#c8a96e" stroke-width="1.2"/>
           <rect x="256" y="39" width="62" height="11" rx="1.5" stroke="#c8a96e" stroke-width="1.2"/>
           <rect x="256" y="54" width="62" height="11" rx="1.5" stroke="#c8a96e" stroke-width="1.2"/>
@@ -386,8 +558,7 @@
         that cannot be replicated anywhere on Earth's surface.</p>
 
         <p>Over <strong>270 people from 20 countries</strong> have lived aboard the ISS since it
-        was first occupied in November 2000 — humanity's longest-running off-world outpost,
-        built by 16 nations.</p>
+        was first occupied in November 2000 — humanity's longest-running off-world outpost.</p>
       </div>
 
       <div class="stats-row">
@@ -421,8 +592,46 @@
     </div>
   </section>
 
+  <!-- Orbital path explainer -->
+  <section id="orbital-explainer">
+    <div class="orb-inner">
+      <div class="orb-tag">New feature</div>
+      <h2 class="orb-title">Orbital trail &<br><span>predicted path</span></h2>
+      <div class="orb-grid">
+        <div class="orb-card">
+          <div class="orb-card-icon">🟡</div>
+          <div class="orb-card-title">Past trail (gold line)</div>
+          <p>Every time you press Track, the ISS position is logged. The gold dashed line shows
+          its history — where it has been since you started tracking. After 40 points the oldest
+          ones drop off the trail.</p>
+        </div>
+        <div class="orb-card">
+          <div class="orb-card-icon">🔵</div>
+          <div class="orb-card-title">Predicted path (blue dotted)</div>
+          <p>Using the ISS orbital inclination of 51.6° and speed of 7.66 km/s, the tracker
+          calculates where the station will be over the next ~10 minutes and draws it ahead of
+          the current position.</p>
+        </div>
+        <div class="orb-card">
+          <div class="orb-card-icon">🌓</div>
+          <div class="orb-card-title">Day / night status</div>
+          <p>The panel shows whether the ISS is currently in sunlight or passing through Earth's
+          shadow (orbital night). This is calculated from the Sun's position relative to Earth
+          at the ISS's current coordinates.</p>
+        </div>
+        <div class="orb-card">
+          <div class="orb-card-icon">👨‍🚀</div>
+          <div class="orb-card-title">Live crew manifest</div>
+          <p>The crew panel lists every person currently aboard the ISS, fetched live from the
+          open-notify.org astronauts API each time you press Track.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <footer>
     Position data · <span>open-notify.org</span> &nbsp;·&nbsp;
+    Crew data · <span>open-notify.org/astros</span> &nbsp;·&nbsp;
     Location · <span>bigdatacloud.net</span> &nbsp;·&nbsp;
     Map · <span>Leaflet / CartoDB</span>
   </footer>
@@ -482,9 +691,88 @@
 })();
 
 // ── MAP ──────────────────────────────────────────────────────────────────────
-let map, marker, trailLine;
+let map, marker, trailLine, futureLine;
 let markerOnMap = false;
-const trailCoords = [];
+const trailCoords = [];   // past positions
+const MAX_TRAIL   = 40;   // max history points
+
+// ISS orbital parameters (simplified)
+const ISS_INCLINATION_DEG = 51.6;        // degrees
+const ISS_SPEED_KMH       = 27600;       // km/h
+const EARTH_RADIUS_KM     = 6371;
+const ISS_PERIOD_MIN      = 92;          // one orbit in minutes
+const DEGREES_PER_MIN     = 360 / ISS_PERIOD_MIN;  // ~3.913°/min along orbit
+
+/**
+ * Predict future ISS positions starting from (lat, lon) at timestamp ts.
+ * Uses a simplified ground-track model: advances along a sinusoidal path
+ * with orbital inclination 51.6°, projecting forward in N steps of `stepSec` seconds.
+ */
+function predictPath(lat, lon, stepSec = 50, steps = 12) {
+  const points = [];
+  const R = EARTH_RADIUS_KM;
+
+  // Approximate velocity components in degrees/second
+  // The ISS moves ~7.66 km/s. Convert to deg/s at Earth's surface.
+  const speedDegPerSec = (ISS_SPEED_KMH / 3600) / (2 * Math.PI * R / 360);
+  const inclRad = (ISS_INCLINATION_DEG * Math.PI) / 180;
+
+  // Bearing: approximate eastward motion with inclination effect
+  // We compute a heading based on latitude & inclination.
+  let curLat = lat;
+  let curLon = lon;
+
+  for (let i = 1; i <= steps; i++) {
+    const dt = stepSec;  // seconds per step
+
+    // Heading from inclination (simplified sinusoidal assumption)
+    const latRad = (curLat * Math.PI) / 180;
+    // Eastward component: cos(inclination), Northward: varies with latitude
+    const headingRad = Math.atan2(
+      Math.cos(inclRad),
+      Math.sin(inclRad) * Math.cos(latRad)
+    );
+
+    // Move the point
+    const distDeg = speedDegPerSec * dt;
+    const dLat = distDeg * Math.cos(headingRad);
+    let   dLon = distDeg * Math.sin(headingRad) / Math.cos(latRad + 0.001);
+
+    curLat = curLat + dLat;
+    curLon = curLon + dLon;
+
+    // Wrap longitude
+    if (curLon >  180) curLon -= 360;
+    if (curLon < -180) curLon += 360;
+    // Clamp latitude (should not exceed ~51.6° due to inclination)
+    curLat = Math.max(-85, Math.min(85, curLat));
+
+    points.push([curLat, curLon]);
+  }
+  return points;
+}
+
+/**
+ * Rough day/night calculation.
+ * Returns true if ISS is in sunlight, false if in Earth's shadow.
+ */
+function isInSunlight(lat, lon, unixTs) {
+  // Calculate solar declination and hour angle
+  const date   = new Date(unixTs * 1000);
+  const dayOfYear = Math.floor((date - new Date(date.getFullYear(), 0, 0)) / 86400000);
+  const declRad   = (23.45 * Math.PI / 180) * Math.sin((2 * Math.PI / 365) * (dayOfYear - 81));
+  const utcHour   = date.getUTCHours() + date.getUTCMinutes() / 60 + date.getUTCSeconds() / 3600;
+  const solarNoon = 12 - lon / 15;
+  const hourAngleRad = ((utcHour - solarNoon) * 15) * Math.PI / 180;
+
+  const latRad    = lat * Math.PI / 180;
+  const sinAlt    = Math.sin(latRad) * Math.sin(declRad) +
+                    Math.cos(latRad) * Math.cos(declRad) * Math.cos(hourAngleRad);
+  const solarAltDeg = Math.asin(sinAlt) * 180 / Math.PI;
+
+  // ISS is in sunlight if solar altitude > -∼13° (accounting for orbital height)
+  return solarAltDeg > -13;
+}
 
 function initMap() {
   map = L.map('map', {
@@ -499,28 +787,21 @@ function initMap() {
     noWrap:  true
   }).addTo(map);
 
-  // ISS icon — small SVG that looks like the actual station
   const issSvg = `
     <div style="position:relative;width:40px;height:40px;">
       <div class="iss-pulse"></div>
       <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"
            style="position:absolute;top:0;left:0;">
-        <!-- left solar panel -->
         <rect x="1"  y="17" width="11" height="4" rx=".5" fill="#c8a96e" opacity=".9"/>
         <rect x="1"  y="22" width="11" height="4" rx=".5" fill="#c8a96e" opacity=".9"/>
-        <!-- left truss -->
         <line x1="12" y1="19" x2="16" y2="20" stroke="#8fa8bf" stroke-width=".8"/>
         <line x1="12" y1="25" x2="16" y2="20" stroke="#8fa8bf" stroke-width=".8"/>
-        <!-- body -->
         <rect x="16" y="17" width="8" height="6" rx="1" fill="#1a2535" stroke="#8fa8bf" stroke-width=".8"/>
         <rect x="18" y="14" width="4" height="12" rx=".8" fill="#0d1420" stroke="#c8a96e" stroke-width=".6"/>
-        <!-- right truss -->
         <line x1="24" y1="20" x2="28" y2="19" stroke="#8fa8bf" stroke-width=".8"/>
         <line x1="24" y1="20" x2="28" y2="25" stroke="#8fa8bf" stroke-width=".8"/>
-        <!-- right solar panel -->
         <rect x="28" y="17" width="11" height="4" rx=".5" fill="#c8a96e" opacity=".9"/>
         <rect x="28" y="22" width="11" height="4" rx=".5" fill="#c8a96e" opacity=".9"/>
-        <!-- center dot -->
         <circle cx="20" cy="20" r="1.5" fill="#fff" opacity=".9"/>
       </svg>
     </div>`;
@@ -536,39 +817,44 @@ function initMap() {
 }
 
 // ── FETCH ────────────────────────────────────────────────────────────────────
-// Flask migration: replace PROXIES + ISS_BASE with a single fetch('/api/iss')
 const PROXIES  = [
   'https://api.allorigins.win/raw?url=',
   'https://corsproxy.io/?'
 ];
-const ISS_BASE = 'http://api.open-notify.org/iss-now.json';
-const GEO_URL  = (lat, lon) =>
+const ISS_BASE   = 'http://api.open-notify.org/iss-now.json';
+const ASTRO_BASE = 'http://api.open-notify.org/astros.json';
+const GEO_URL    = (lat, lon) =>
   `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`;
 
-async function fetchISS() {
+async function proxyFetch(url) {
   for (const proxy of PROXIES) {
     try {
-      const res = await fetch(proxy + encodeURIComponent(ISS_BASE));
+      const res = await fetch(proxy + encodeURIComponent(url));
       if (!res.ok) continue;
       return await res.json();
-    } catch { /* try next proxy */ }
+    } catch { /* try next */ }
   }
-  throw new Error('All proxies failed — check your connection');
+  throw new Error('All proxies failed');
 }
 
 async function fetchPosition() {
   const btn = document.getElementById('refresh-btn');
-  btn.disabled  = true;
+  btn.disabled    = true;
   btn.textContent = 'Tracking...';
   btn.classList.add('loading');
 
   try {
-    const data = await fetchISS();
-    const lat  = parseFloat(data.iss_position.latitude);
-    const lon  = parseFloat(data.iss_position.longitude);
-    const ts   = data.timestamp;
+    // Fetch ISS position + crew in parallel
+    const [issData, astroData] = await Promise.all([
+      proxyFetch(ISS_BASE),
+      proxyFetch(ASTRO_BASE).catch(() => null)
+    ]);
 
-    // Update coordinates with flash
+    const lat = parseFloat(issData.iss_position.latitude);
+    const lon = parseFloat(issData.iss_position.longitude);
+    const ts  = issData.timestamp;
+
+    // ── Coordinates with flash ──
     function flash(id, val) {
       const el = document.getElementById(id);
       el.textContent = val;
@@ -582,38 +868,78 @@ async function fetchPosition() {
     document.getElementById('last-updated').textContent =
       'Updated ' + d.toUTCString().replace(' GMT', ' UTC');
 
-    // Reverse geocode
+    // ── Reverse geocode ──
     const locEl = document.getElementById('location-name');
     locEl.textContent = 'Locating...';
     locEl.className   = 'idle';
     try {
-      const gRes  = await fetch(GEO_URL(lat, lon));
-      const gData = await gRes.json();
+      const gData = await fetch(GEO_URL(lat, lon)).then(r => r.json());
       const place = gData.city || gData.locality || gData.principalSubdivision || gData.countryName || '';
-      locEl.textContent = place || 'Open Ocean';
+      locEl.textContent = place ? `${place}${gData.countryName && gData.city ? ', ' + gData.countryName : ''}` : 'Open Ocean';
       locEl.className   = '';
     } catch {
       locEl.textContent = 'Open Ocean';
       locEl.className   = '';
     }
 
-    // Update map marker + trail
+    // ── Sun / shadow status ──
+    const inSun = isInSunlight(lat, lon, ts);
+    document.getElementById('sun-icon').textContent   = inSun ? '☀️' : '🌑';
+    document.getElementById('sun-status').textContent = inSun
+      ? 'In sunlight — solar panels active'
+      : 'Orbital night — in Earth\'s shadow';
+    document.getElementById('sun-status').style.color = inSun ? '#f0c060' : '#6ab0e0';
+
+    // ── Crew manifest ──
+    const crewList = document.getElementById('crew-list');
+    const crewCount = document.getElementById('crew-count');
+    if (astroData && astroData.people) {
+      const issOnly = astroData.people.filter(p => p.craft === 'ISS');
+      crewCount.textContent = `${issOnly.length} aboard`;
+      crewList.className = '';
+      crewList.innerHTML = issOnly.map(p =>
+        `<div class="crew-member">
+          <span>${p.name}</span>
+          <span class="crew-craft">${p.craft}</span>
+        </div>`
+      ).join('');
+    } else {
+      crewCount.textContent = '—';
+      crewList.className = 'idle';
+      crewList.textContent = 'Could not load crew data';
+    }
+
+    // ── Map: marker + past trail + future path ──
     if (map) {
-      if (!markerOnMap) {
-        marker.addTo(map);
-        markerOnMap = true;
-      }
+      if (!markerOnMap) { marker.addTo(map); markerOnMap = true; }
       marker.setLatLng([lat, lon]);
 
-      // trail
+      // Past trail
       trailCoords.push([lat, lon]);
-      if (trailCoords.length > 40) trailCoords.shift();
+      if (trailCoords.length > MAX_TRAIL) trailCoords.shift();
       if (trailLine) map.removeLayer(trailLine);
       if (trailCoords.length > 1) {
         trailLine = L.polyline(trailCoords, {
-          color: '#c8a96e', weight: 1.5, opacity: .35, dashArray: '4 8'
+          color:     '#c8a96e',
+          weight:    2,
+          opacity:   0.55,
+          dashArray: '5 9'
         }).addTo(map);
       }
+
+      // Future / predicted path
+      const futurePoints = predictPath(lat, lon);
+      if (futureLine) map.removeLayer(futureLine);
+      futureLine = L.polyline([[lat, lon], ...futurePoints], {
+        color:     '#64a0ff',
+        weight:    1.5,
+        opacity:   0.5,
+        dashArray: '3 7'
+      }).addTo(map);
+
+      // Trail stat counters
+      document.getElementById('trail-points').textContent = trailCoords.length;
+      document.getElementById('trail-future').textContent = futurePoints.length;
 
       map.flyTo([lat, lon], 3, { duration: 1.8 });
     }
